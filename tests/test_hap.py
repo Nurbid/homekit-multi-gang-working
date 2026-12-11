@@ -23,7 +23,7 @@ def setup_group(tmp_path):
     def build(write=None, members=None, service_ids=None):
         driver = MultiGangDriver(loop=loop, address="127.0.0.1", port=51840,
                                 persist_file=str(tmp_path / "test.hap"), loader=get_loader(), advertise=False)
-        bridge = PrivatePairingBridge(driver, "Zones MG")
+        bridge = PrivatePairingBridge(driver, "Zones")
         kwargs = {"service_ids": service_ids} if service_ids is not None else {}
         group = MultiGangAccessory(driver, "Zones", "test-serial", MEMBERS if members is None else members,
                                    write or (lambda e, v: writes.append((e, v))), **kwargs)
@@ -53,7 +53,8 @@ def test_pairing_qr_matches_the_home_assistant_notification():
     message = pairing_notification("Meross-Power-Strip-2", "027-31-332", "entry", "secret")
     assert "### 027-31-332" in message
     assert "![image](/api/homekit_multi_gang/pairingqr?entry-secret)" in message
-    assert "Meross-Power-Strip-2 MG" in message
+    assert "Meross-Power-Strip-2" in message
+    assert " MG" not in message
 
 
 def test_one_accessory_four_services(setup_group):

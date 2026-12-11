@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.6b6 (pre-release)
+
+- Advertise the bridge under the name chosen in Home Assistant. Title the pairing notification HomeKit Multi-Gang Pairing.
+
 ## 0.1.6b5 (pre-release)
 
 - Show a scannable HomeKit pairing QR code in the notification, with the setup code beside it.

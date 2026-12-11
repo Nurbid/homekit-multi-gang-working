@@ -99,7 +99,7 @@ class MultiGangRuntime:
             zeroconf_server=f"mg-{self.entry.entry_id.lower()}-hap.local.",
         )
         # Use HA's shared responder; the driver only unregisters this entry's service.
-        bridge = PrivatePairingBridge(driver, f"{name} MG")
+        bridge = PrivatePairingBridge(driver, name)
         bridge.set_info_service(manufacturer="Home Assistant community", model=NAME,
                                 serial_number=f"{self.entry.entry_id}-bridge", firmware_revision=VERSION)
         group = MultiGangAccessory(
@@ -149,13 +149,13 @@ class MultiGangRuntime:
             self.pairing_qr = None
             self.pairing_qr_secret = None
             message = (
-                f"To set up {self.entry.title} MG in the Home App, "
+                f"To set up {self.entry.title} in the Home App, "
                 f"enter the following code:\n### {pin}"
             )
         persistent_notification.async_create(
             self.hass,
             message,
-            title=f"Pair {self.entry.title} — {NAME}",
+            title=f"{NAME} Pairing",
             notification_id=self.notification_id,
         )
 
