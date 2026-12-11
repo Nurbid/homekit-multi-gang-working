@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.6b2 (pre-release)
+
+- Show the suggested HomeKit port only as placeholder text. The field no longer also fills that number in as its value.
+
 ## 0.1.6b1 (pre-release)
 
 - Show example accessory names, the next free HomeKit port, and the detected LAN address as placeholders. Leaving the port or address blank keeps the automatic choice.

@@ -43,13 +43,18 @@ def _selected_entities(hass: HomeAssistant, entities: list[str]) -> list[str]:
     return entities
 
 
-def _text_field(placeholder: str = "") -> selector.TextSelector:
+def _text_field(placeholder: str = "", *, numeric: bool = False) -> selector.TextSelector:
     """Text input whose placeholder is a hint, not a submitted value.
 
     Core 2026.12 accepts no placeholder key on the text selector, but the
-    bundled frontend reads ``selector.text.placeholder``.
+    bundled frontend reads ``selector.text.placeholder``. A numeric field uses
+    that hint too. An optional number selector would show its default both as
+    the value and as the placeholder.
     """
-    field = selector.TextSelector()
+    config: dict[str, Any] = {}
+    if numeric:
+        config["type"] = selector.TextSelectorType.NUMBER
+    field = selector.TextSelector(config)
     if placeholder:
         field.config = {**field.config, "placeholder": placeholder}
     return field
@@ -140,7 +145,7 @@ class MultiGangConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         name_marker: dict[str, Any] = {}
         if submitted.get(CONF_NAME):
             name_marker["description"] = {"suggested_value": submitted[CONF_NAME]}
-        port_marker: dict[str, Any] = {"default": port}
+        port_marker: dict[str, Any] = {}
         if submitted.get(CONF_PORT) not in (None, ""):
             port_marker["description"] = {"suggested_value": submitted[CONF_PORT]}
         address_marker: dict[str, Any] = {}
@@ -151,9 +156,7 @@ class MultiGangConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             vol.Required(CONF_ENTITIES, description={"suggested_value": submitted.get(CONF_ENTITIES, [])}):
                 selector.EntitySelector(selector.EntitySelectorConfig(domain=list(SUPPORTED_DOMAINS), multiple=True)),
             vol.Required("configuration"): section(vol.Schema({
-                vol.Optional(CONF_PORT, **port_marker): selector.NumberSelector(selector.NumberSelectorConfig(
-                    min=1024, max=65535, mode=selector.NumberSelectorMode.BOX,
-                )),
+                vol.Optional(CONF_PORT, **port_marker): _text_field(str(port), numeric=True),
                 vol.Optional(CONF_ADDRESS, **address_marker): _text_field(detected),
             })),
         })
