@@ -156,8 +156,8 @@ class MultiGangConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             vol.Required(CONF_ENTITIES, description={"suggested_value": submitted.get(CONF_ENTITIES, [])}):
                 selector.EntitySelector(selector.EntitySelectorConfig(domain=list(SUPPORTED_DOMAINS), multiple=True)),
             vol.Required("configuration"): section(vol.Schema({
-                vol.Optional(CONF_PORT, **port_marker): _text_field(str(port), numeric=True),
                 vol.Optional(CONF_ADDRESS, **address_marker): _text_field(detected),
+                vol.Optional(CONF_PORT, **port_marker): _text_field(str(port), numeric=True),
             })),
         })
         return self.async_show_form(step_id="user", data_schema=schema, errors=errors)

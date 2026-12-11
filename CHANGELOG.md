@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.6b3 (pre-release)
+
+- Revise the setup form wording. The LAN address is shown before the HomeKit port.
+
 ## 0.1.6b2 (pre-release)
 
 - Show the suggested HomeKit port only as placeholder text. The field no longer also fills that number in as its value.
