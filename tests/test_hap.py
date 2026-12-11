@@ -36,6 +36,26 @@ def setup_group(tmp_path):
     loop.close()
 
 
+def test_bridge_exposes_a_setup_uri(setup_group):
+    build, _ = setup_group
+    driver, _ = build()
+    uri = driver.accessory.xhm_uri()
+    assert uri.startswith("X-HM://")
+    assert driver.state.setup_id in uri
+
+
+def test_pairing_qr_matches_the_home_assistant_notification():
+    pytest.importorskip("pyqrcode")
+    from mg_under_test.pairing import pairing_notification, pairing_qr_svg
+
+    svg = pairing_qr_svg("X-HM://00ABC1234SETUP")
+    assert b"<svg" in svg
+    message = pairing_notification("Meross-Power-Strip-2", "027-31-332", "entry", "secret")
+    assert "### 027-31-332" in message
+    assert "![image](/api/homekit_multi_gang/pairingqr?entry-secret)" in message
+    assert "Meross-Power-Strip-2 MG" in message
+
+
 def test_one_accessory_four_services(setup_group):
     build, _ = setup_group
     driver, group = build()

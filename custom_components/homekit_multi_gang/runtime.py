@@ -5,10 +5,15 @@ from __future__ import annotations
 import asyncio
 from collections import deque
 from contextlib import suppress
+from hmac import compare_digest
 import logging
 from pathlib import Path
+import secrets
 
+from aiohttp import web
 from homeassistant.components import network, persistent_notification, zeroconf
+from homeassistant.components.http import KEY_HASS, HomeAssistantView
+from homeassistant.exceptions import Unauthorized
 from homeassistant.const import CONF_NAME, CONF_PORT, SERVICE_TURN_OFF, SERVICE_TURN_ON
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.event import async_track_state_change_event
@@ -19,8 +24,31 @@ from .const import (
     CONF_ADDRESS, CONF_MEMBERS, CONF_SERVICE_IDS, DOMAIN, MAX_PENDING_COMMANDS, NAME, VERSION,
 )
 from .model import state_to_bool, validate_address
+from .pairing import pairing_notification, pairing_qr_svg
 
 _LOGGER = logging.getLogger(__name__)
+
+
+class PairingQRView(HomeAssistantView):
+    """Serve one bridge's pairing QR. The secret in the URL is the credential."""
+
+    url = f"/api/{DOMAIN}/pairingqr"
+    name = f"api:{DOMAIN}:pairingqr"
+    requires_auth = False
+
+    async def get(self, request: web.Request) -> web.Response:
+        """Return the SVG for a matching entry and secret."""
+        if not request.query_string or "-" not in request.query_string:
+            raise Unauthorized
+        entry_id, secret = request.query_string.split("-", 1)
+        hass: HomeAssistant = request.app[KEY_HASS]
+        entry = hass.config_entries.async_get_entry(entry_id)
+        runtime = getattr(entry, "runtime_data", None) if entry and entry.domain == DOMAIN else None
+        expected = getattr(runtime, "pairing_qr_secret", None)
+        image = getattr(runtime, "pairing_qr", None)
+        if not secret or not isinstance(expected, str) or not image or not compare_digest(secret, expected):
+            raise Unauthorized
+        return web.Response(body=image, content_type="image/svg+xml")
 
 
 def state_path(hass: HomeAssistant, entry_id: str) -> Path:
@@ -57,6 +85,8 @@ class MultiGangRuntime:
         self.members = entry.data[CONF_MEMBERS]
         self.ids = {member["entity_id"] for member in self.members}
         self.notification_id = f"{DOMAIN}_{entry.entry_id}"
+        self.pairing_qr: bytes | None = None
+        self.pairing_qr_secret: str | None = None
 
     def _build(self, address: str, mdns):
         """Disk and loader operations are performed outside the HA event loop."""
@@ -105,13 +135,26 @@ class MultiGangRuntime:
     def async_pairing_notification(self):
         if not self._accepting or self.driver is None or self.driver.state.paired:
             persistent_notification.async_dismiss(self.hass, self.notification_id)
+            self.pairing_qr = None
+            self.pairing_qr_secret = None
             return
         pin = self.driver.state.pincode.decode("ascii")
+        secret = secrets.token_hex(32)
+        try:
+            self.pairing_qr = pairing_qr_svg(self.driver.accessory.xhm_uri())
+            self.pairing_qr_secret = secret
+            message = pairing_notification(self.entry.title, pin, self.entry.entry_id, secret)
+        except Exception:
+            _LOGGER.exception("Could not build the pairing QR for %s", self.entry.title)
+            self.pairing_qr = None
+            self.pairing_qr_secret = None
+            message = (
+                f"To set up {self.entry.title} MG in the Home App, "
+                f"enter the following code:\n### {pin}"
+            )
         persistent_notification.async_create(
             self.hass,
-            f"In Apple Home, choose Add Accessory → More Options and select "
-            f"**{self.entry.title} MG**. Enter the HomeKit setup code `{pin}`. "
-            "Keep this code private. The notification disappears after pairing.",
+            message,
             title=f"Pair {self.entry.title} — {NAME}",
             notification_id=self.notification_id,
         )

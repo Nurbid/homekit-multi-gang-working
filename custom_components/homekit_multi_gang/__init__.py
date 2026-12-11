@@ -11,11 +11,17 @@ from homeassistant.exceptions import ConfigEntryNotReady
 
 from .const import CONF_SERVICE_IDS
 from .model import merge_service_ids
-from .runtime import MultiGangRuntime, state_path
+from .runtime import MultiGangRuntime, PairingQRView, state_path
 
 _LOGGER = logging.getLogger(__name__)
 # Entry ids whose next update only records service ids and must not reload the bridge.
 _persisting_ids: set[str] = set()
+
+
+async def async_setup(hass: HomeAssistant, config: dict) -> bool:
+    """Register the pairing QR image. Config entries start their own bridges."""
+    hass.http.register_view(PairingQRView)
+    return True
 
 
 async def async_reload_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:

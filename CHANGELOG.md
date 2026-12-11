@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.6b5 (pre-release)
+
+- Show a scannable HomeKit pairing QR code in the notification, with the setup code beside it.
+
 ## 0.1.6b4 (pre-release)
 
 - Call the listen port a bridge port, and shorten the optional address and port hints.

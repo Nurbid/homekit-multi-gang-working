@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Add a multi-gang service",
-        "description": "A new local HomeKit bridge will be created using the 'Ganged accessory name' you provide. The HomeKit pairing code will be shown in your Notifications panel.",
+        "description": "A new local HomeKit bridge will be created using the 'Ganged accessory name' you provide. The HomeKit pairing QR code will be shown in your Notifications panel.",
         "data": {
           "name": "Ganged accessory name",
           "entities": "Select switches, input booleans, or lights"
