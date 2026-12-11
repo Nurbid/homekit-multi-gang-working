@@ -27,11 +27,10 @@ In HACS, open **Custom repositories**, add `https://github.com/cenda11/homekit-m
 
 On a new pairing, Apple Home may show generic switch names initially. The bridge publishes configured names about 30 seconds after the first paired read; reopen the accessory if the names have not refreshed. This does not guarantee a refresh of names cached by an earlier pairing. Do not remove a working bridge just to refresh names.
 
-1. Give the group a name, for example **Aircon Zones**. Select only the individual zone switches. Leave the main air conditioner power switch out unless you specifically want it as its own control.
+1. Give the group a name, for example **Aircon Zones**. Select only the individual zone switches. Leave the main air conditioner power switch out unless you specifically want it as its own control. Each switch starts in Apple Home with its Home Assistant friendly name.
 2. Leave the address blank for automatic LAN IP selection, or specify the Home Assistant host’s LAN IPv4 address if needed. Use an unused TCP port. Each bridge entry needs its own port; the integration defaults to 51840 or higher.
-3. Label the switches in the order shown on the second configuration screen.
-4. Find the setup code in Home Assistant’s **Notifications**. On your iPhone, open **Home → Add Accessory → More Options**, then look for your bridge name with **MG** appended. Enter the code privately.
-5. Open the new accessory and verify its grouped display and individual names. Apple Home controls tile presentation. If it still displays cached names after an upgrade, close and reopen Apple Home first. Do not remove an existing working pairing as a first troubleshooting step.
+3. Find the setup code in Home Assistant’s **Notifications**. On your iPhone, open **Home → Add Accessory → More Options**, then look for your bridge name with **MG** appended. Enter the code privately.
+4. Open the new accessory and verify its grouped display and individual names. Apple Home controls tile presentation. If it still displays cached names after an upgrade, close and reopen Apple Home first. Do not remove an existing working pairing as a first troubleshooting step.
 
 ## Behaviour and limitations
 

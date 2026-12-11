@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.5
+
+- Use each entity's Home Assistant friendly name as its Apple Home name. Setup no longer asks for a separate label list.
+
 ## 0.1.4 (prerelease)
 
 - Edit the gang list on an existing bridge. Each gang keeps its HomeKit service ids across reorders, and a removed gang's ids stay reserved.

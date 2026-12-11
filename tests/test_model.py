@@ -3,8 +3,8 @@
 import pytest
 
 from mg_under_test.model import (
-    members_from_labels, merge_service_ids, state_to_bool, validate_address, validate_entities,
-    validate_name,
+    members_from_labels, members_from_names, merge_service_ids, state_to_bool, validate_address,
+    validate_entities, validate_name,
 )
 
 
@@ -13,6 +13,18 @@ def test_names_and_order():
     assert members_from_labels(entities, "NORTH\nEAST\nSOUTH\nWEST") == [
         {"entity_id": entity, "name": label}
         for entity, label in zip(entities, ["NORTH", "EAST", "SOUTH", "WEST"], strict=True)
+    ]
+
+
+def test_members_use_home_assistant_friendly_names():
+    entities = [
+        "switch.meross_ps_1_outlet_1",
+        "switch.meross_ps_1_outlet_2",
+        "switch.meross_ps_1_outlet_usb",
+    ]
+    names = ["PS-1-Outlet-1 (MacBook Pro)", "PS-1-Outlet-2 (Printer)", "PS-1-Outlet-USB"]
+    assert members_from_names(entities, names) == [
+        {"entity_id": entity, "name": name} for entity, name in zip(entities, names, strict=True)
     ]
 
 

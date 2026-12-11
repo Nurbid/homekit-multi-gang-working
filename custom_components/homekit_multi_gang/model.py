@@ -36,18 +36,23 @@ def validate_address(address: str) -> str:
     return str(ip)
 
 
-def members_from_labels(entities: list[str], labels: str) -> list[dict[str, str]]:
-    """Keep user-selected service order fixed for stable HAP instance IDs."""
+def members_from_names(entities: list[str], names: list[str]) -> list[dict[str, str]]:
+    """Build gang members from Home Assistant friendly names."""
     validate_entities(entities)
-    names = [line.strip() for line in labels.splitlines()]
-    if len(names) != len(entities) or any(
+    cleaned = [name.strip() for name in names]
+    if len(cleaned) != len(entities) or any(
         not name or len(name.encode("utf-8")) > 64 or any(ord(c) < 32 for c in name)
-        for name in names
+        for name in cleaned
     ):
         raise ValueError("invalid_labels")
-    if len({name.casefold() for name in names}) != len(names):
+    if len({name.casefold() for name in cleaned}) != len(cleaned):
         raise ValueError("duplicate_labels")
-    return [dict(entity_id=entity, name=name) for entity, name in zip(entities, names, strict=True)]
+    return [dict(entity_id=entity, name=name) for entity, name in zip(entities, cleaned, strict=True)]
+
+
+def members_from_labels(entities: list[str], labels: str) -> list[dict[str, str]]:
+    """Keep one label per line, in the same order as the selected entities."""
+    return members_from_names(entities, [line.strip() for line in labels.splitlines()])
 
 
 def merge_service_ids(previous: dict | None, current: dict) -> dict[str, dict[str, int]]:
