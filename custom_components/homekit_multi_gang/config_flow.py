@@ -9,6 +9,7 @@ import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.components import network
 from homeassistant.const import CONF_NAME, CONF_PORT
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import selector
 
 from .const import (
@@ -16,6 +17,13 @@ from .const import (
     DOMAIN, SUPPORTED_DOMAINS,
 )
 from .model import members_from_labels, validate_address, validate_entities, validate_name
+
+
+def _selected_entities(hass: HomeAssistant, entities: list[str]) -> list[str]:
+    entities = validate_entities(entities)
+    if any(hass.states.get(entity) is None for entity in entities):
+        raise ValueError("invalid_entity")
+    return entities
 
 
 def _can_bind(address: str, port: int) -> bool:
@@ -34,6 +42,12 @@ class MultiGangConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     VERSION = 1
     _draft: dict[str, Any]
 
+    @staticmethod
+    @callback
+    def async_get_options_flow(_config_entry: config_entries.ConfigEntry) -> config_entries.OptionsFlow:
+        """Open the gang editor for an existing bridge."""
+        return MultiGangOptionsFlow()
+
     async def async_step_user(self, user_input: dict[str, Any] | None = None):
         errors: dict[str, str] = {}
         entries = self._async_current_entries()
@@ -42,9 +56,7 @@ class MultiGangConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             try:
                 name = validate_name(user_input[CONF_NAME])
-                entities = validate_entities(user_input[CONF_ENTITIES])
-                if any(self.hass.states.get(entity) is None for entity in entities):
-                    raise ValueError("invalid_entity")
+                entities = _selected_entities(self.hass, user_input[CONF_ENTITIES])
                 if any(entry.title.casefold() == name.casefold() for entry in entries):
                     raise ValueError("duplicate_name")
                 chosen_port = int(user_input[CONF_PORT])
@@ -97,6 +109,58 @@ class MultiGangConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 data = {key: value for key, value in self._draft.items() if key != CONF_ENTITIES}
                 data[CONF_MEMBERS] = members
                 return self.async_create_entry(title=data[CONF_NAME], data=data)
+        return self.async_show_form(
+            step_id="labels",
+            data_schema=vol.Schema({vol.Required(CONF_LABELS, default=labels):
+                selector.TextSelector(selector.TextSelectorConfig(multiline=True))}),
+            description_placeholders={"entities": ", ".join(entities)},
+            errors=errors,
+        )
+
+
+class MultiGangOptionsFlow(config_entries.OptionsFlow):
+    """Edit the gang list on an existing bridge without discarding its pairing."""
+
+    async def async_step_init(self, user_input: dict[str, Any] | None = None):
+        errors: dict[str, str] = {}
+        current = [member["entity_id"] for member in self.config_entry.data[CONF_MEMBERS]]
+        if user_input is not None:
+            try:
+                self._entities = _selected_entities(self.hass, user_input[CONF_ENTITIES])
+            except ValueError as err:
+                errors["base"] = str(err)
+            else:
+                return await self.async_step_labels()
+        schema = vol.Schema({
+            vol.Required(CONF_ENTITIES, description={"suggested_value": current}):
+                selector.EntitySelector(selector.EntitySelectorConfig(domain=list(SUPPORTED_DOMAINS), multiple=True)),
+        })
+        return self.async_show_form(step_id="init", data_schema=schema, errors=errors)
+
+    async def async_step_labels(self, user_input: dict[str, Any] | None = None):
+        entities = self._entities
+        errors: dict[str, str] = {}
+        names = {member["entity_id"]: member["name"] for member in self.config_entry.data[CONF_MEMBERS]}
+        defaults = []
+        for entity in entities:
+            if entity in names:
+                defaults.append(names[entity])
+            else:
+                state = self.hass.states.get(entity)
+                defaults.append(state.name if state and state.name else entity.partition(".")[2])
+        labels = "\n".join(defaults)
+        if user_input is not None:
+            labels = user_input[CONF_LABELS]
+            try:
+                members = members_from_labels(entities, labels)
+            except ValueError as err:
+                errors["base"] = str(err)
+            else:
+                if members != [dict(member) for member in self.config_entry.data[CONF_MEMBERS]]:
+                    data = dict(self.config_entry.data)
+                    data[CONF_MEMBERS] = members
+                    self.hass.config_entries.async_update_entry(self.config_entry, data=data)
+                return self.async_create_entry(title="", data={})
         return self.async_show_form(
             step_id="labels",
             data_schema=vol.Schema({vol.Required(CONF_LABELS, default=labels):

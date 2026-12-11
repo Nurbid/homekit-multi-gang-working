@@ -3,10 +3,10 @@
     "step": {
       "user": {
         "title": "Create a multi-gang accessory",
-        "description": "Select 2–8 independently controlled switches or input booleans. This creates a separate local HomeKit bridge for this group.",
+        "description": "Select 2–8 independently controlled switches, input booleans, or lights. This creates a separate local HomeKit bridge for this group.",
         "data": {
           "name": "Accessory name",
-          "entities": "Switches / input booleans",
+          "entities": "Switches, input booleans, or lights",
           "port": "HomeKit TCP port",
           "address": "Home Assistant LAN IPv4 address (optional)"
         },
@@ -19,7 +19,7 @@
       },
       "labels": {
         "title": "Name each gang",
-        "description": "Enter one unique label per line, in this exact order: {entities}. Labels are visible to Apple Home. The entity order is fixed for this release.",
+        "description": "Enter one unique label per line, in this exact order: {entities}. Labels are visible to Apple Home.",
         "data": {"labels": "Gang labels"}
       }
     },
@@ -27,7 +27,7 @@
       "invalid_name": "Enter a valid accessory name (3–25 characters, at least one ASCII letter or digit).",
       "entity_count": "Select between 2 and 8 entities.",
       "duplicate_entities": "Each entity must be selected only once.",
-      "invalid_entity": "Select existing switch or input_boolean entities.",
+      "invalid_entity": "Select existing switch, input_boolean, or light entities.",
       "duplicate_name": "An accessory with that name already exists.",
       "port_in_use": "That port is already allocated to another group.",
       "invalid_address": "Use a valid local unicast IPv4 address.",
@@ -38,6 +38,28 @@
     "abort": {
       "duplicate_name": "Another setup flow has already created this accessory name.",
       "port_in_use": "Another setup flow has already used this port. Start again with a different port."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Edit gangs",
+        "description": "Add or remove switches, input booleans, or lights. The Apple Home pairing stays.",
+        "data": {"entities": "Switches, input booleans, or lights"},
+        "data_description": {"entities": "Select the original individual entities, not a group helper."}
+      },
+      "labels": {
+        "title": "Name each gang",
+        "description": "Enter one unique label per line, in this exact order: {entities}. Labels are visible to Apple Home.",
+        "data": {"labels": "Gang labels"}
+      }
+    },
+    "error": {
+      "entity_count": "Select between 2 and 8 entities.",
+      "duplicate_entities": "Each entity must be selected only once.",
+      "invalid_entity": "Select existing switch, input_boolean, or light entities.",
+      "invalid_labels": "Enter exactly one non-empty label per entity (maximum 64 UTF-8 bytes each).",
+      "duplicate_labels": "Each gang label must be unique."
     }
   }
 }

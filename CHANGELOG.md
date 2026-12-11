@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.4 (prerelease)
+
+- Edit the gang list on an existing bridge. Each gang keeps its HomeKit service ids across reorders, and a removed gang's ids stay reserved.
+- Accept on/off lights as well as switches and input booleans.
+
 ## 0.1.3 (prerelease)
 
 - Publish switch labels after the first paired accessory read and a 30-second setup grace period. Keep existing pairings and switch IDs intact.

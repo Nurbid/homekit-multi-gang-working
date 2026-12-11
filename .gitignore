@@ -5,3 +5,4 @@ __pycache__/
 .venv/
 *.hap
 .storage/
+HANDOFF.md

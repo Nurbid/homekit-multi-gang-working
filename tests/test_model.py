@@ -3,7 +3,8 @@
 import pytest
 
 from mg_under_test.model import (
-    members_from_labels, state_to_bool, validate_address, validate_entities, validate_name,
+    members_from_labels, merge_service_ids, state_to_bool, validate_address, validate_entities,
+    validate_name,
 )
 
 
@@ -19,11 +20,23 @@ def test_allow_helpers_and_switches():
     assert validate_entities(["switch.one", "input_boolean.two"]) == ["switch.one", "input_boolean.two"]
 
 
+def test_allow_onoff_light_with_power_strip_outlets():
+    entities = [
+        "switch.meross_ps_1_outlet_1",
+        "switch.meross_ps_1_outlet_2",
+        "switch.meross_ps_1_outlet_3",
+        "switch.meross_ps_1_outlet_4",
+        "switch.meross_ps_1_outlet_usb",
+        "light.meross_power_strip_1_dnd",
+    ]
+    assert validate_entities(entities) == entities
+
+
 @pytest.mark.parametrize("entities", [
     ["switch.one"],
     [f"switch.gang_{n}" for n in range(9)],
     ["switch.one", "switch.one"],
-    ["switch.one", "light.two"],
+    ["switch.one", "fan.two"],
     ["switch.one", "switch.two.more"],
 ])
 def test_reject_invalid_members(entities):
@@ -50,6 +63,15 @@ def test_reject_bad_addresses(ip):
 
 def test_valid_address():
     assert validate_address(" 192.168.1.10 ") == "192.168.1.10"
+
+
+def test_merge_service_ids_keeps_removed_outlets():
+    usb = {"service": 20, "on": 21, "name": 22, "configured_name": 27}
+    dnd = {"service": 28, "on": 29, "name": 30, "configured_name": 31}
+    assert merge_service_ids({"switch.meross_ps_1_outlet_usb": usb}, {"light.meross_power_strip_1_dnd": dnd}) == {
+        "switch.meross_ps_1_outlet_usb": usb,
+        "light.meross_power_strip_1_dnd": dnd,
+    }
 
 
 def test_valid_name():

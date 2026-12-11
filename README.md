@@ -8,7 +8,7 @@ This custom integration creates its own local HomeKit bridge entry with one mult
 
 - Home Assistant 2026.12.0 or later. The first prerelease was verified on 2026.12.0 using its bundled HAP-python 5.2.0. Later Home Assistant releases, installation types, and iOS versions are not guaranteed compatible until tested.
 - Home Assistant and the Apple Home controller must be able to reach each other over the LAN, with IPv4 and mDNS discovery. HA OS was used for the initial live validation; container networking and routed/VLAN setups are not covered by the first test.
-- Between two and eight existing `switch` or `input_boolean` entities. Only select switches that everyone with access to this Apple Home should be able to control.
+- Between two and eight existing `switch`, `input_boolean`, or `light` entities. A light is published as an on/off switch. Only select entities that everyone with access to this Apple Home should be able to control.
 
 ## Install
 
@@ -37,7 +37,7 @@ On a new pairing, Apple Home may show generic switch names initially. The bridge
 
 - Home Assistant is the source of truth for on/off state. A HomeKit write is acknowledged when queued, not when the physical device confirms it. The integration serialises commands within each bridge entry and reconciles state after the service call. It cannot prevent another integration or automation from changing the same switches.
 - Unavailable targets reject writes. Apple Home may show cached state until the next refresh. Do not expose safety- or security-critical controls.
-- An ordinary Home Assistant restart or entry reload retains pairing. **Deleting the entry removes its pairing data.** Do not change membership or order by editing internal storage; this version has no in-place membership editor.
+- An ordinary Home Assistant restart or entry reload retains pairing. **Deleting the entry removes its pairing data.** To add, remove, or reorder gangs, open the integration entry and choose **Configure**. Existing gangs keep their HomeKit ids, including when the list is reordered. A removed gang's ids stay reserved. Apple Home is asked to fetch the accessory again. Do not change membership by editing internal storage.
 - The integration itself does not request a cloud service or open an internet-facing port. Do not port-forward the bridge. The unpaired setup code is posted as a Home Assistant notification: share access to that notification only with people authorised to pair. Treat Home Assistant backups as sensitive because they may contain pairing material.
 - If replacing Homebridge, update any scenes, automations, or shortcuts pointing to the old accessory before taking it offline. This integration only replaces the selected switches, not separate thermostat, fan, or other controls.
 

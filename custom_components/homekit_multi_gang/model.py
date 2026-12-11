@@ -50,6 +50,14 @@ def members_from_labels(entities: list[str], labels: str) -> list[dict[str, str]
     return [dict(entity_id=entity, name=name) for entity, name in zip(entities, names, strict=True)]
 
 
+def merge_service_ids(previous: dict | None, current: dict) -> dict[str, dict[str, int]]:
+    """Keep ids for gangs that were removed, and record ids for gangs that are present."""
+    merged = {entity_id: dict(record) for entity_id, record in (previous or {}).items()}
+    for entity_id, record in current.items():
+        merged[entity_id] = dict(record)
+    return merged
+
+
 def state_to_bool(state: str | None) -> bool | None:
     """Do not treat missing, unknown or unavailable entities as off."""
     if state == "on":

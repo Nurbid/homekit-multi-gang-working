@@ -15,7 +15,9 @@ from homeassistant.helpers.event import async_track_state_change_event
 from pyhap.loader import get_loader
 
 from .accessory import MultiGangAccessory, MultiGangDriver, PrivatePairingBridge
-from .const import CONF_ADDRESS, CONF_MEMBERS, DOMAIN, MAX_PENDING_COMMANDS, NAME, VERSION
+from .const import (
+    CONF_ADDRESS, CONF_MEMBERS, CONF_SERVICE_IDS, DOMAIN, MAX_PENDING_COMMANDS, NAME, VERSION,
+)
 from .model import state_to_bool, validate_address
 
 _LOGGER = logging.getLogger(__name__)
@@ -70,7 +72,10 @@ class MultiGangRuntime:
         bridge = PrivatePairingBridge(driver, f"{name} MG")
         bridge.set_info_service(manufacturer="Home Assistant community", model=NAME,
                                 serial_number=f"{self.entry.entry_id}-bridge", firmware_revision=VERSION)
-        group = MultiGangAccessory(driver, name, self.entry.entry_id, self.members, self.async_queue_write)
+        group = MultiGangAccessory(
+            driver, name, self.entry.entry_id, self.members, self.async_queue_write,
+            service_ids=self.entry.data.get(CONF_SERVICE_IDS),
+        )
         bridge.add_accessory(group)
         driver.group = group
         driver.add_accessory(bridge)
