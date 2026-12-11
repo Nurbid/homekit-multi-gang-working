@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.6b4 (pre-release)
+
+- Call the listen port a bridge port, and shorten the optional address and port hints.
+
 ## 0.1.6b3 (pre-release)
 
 - Revise the setup form wording. The LAN address is shown before the HomeKit port.
