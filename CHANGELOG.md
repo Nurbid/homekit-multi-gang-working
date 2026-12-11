@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.6b1 (pre-release)
+
+- Show example accessory names, the next free HomeKit port, and the detected LAN address as placeholders. Leaving the port or address blank keeps the automatic choice.
+- During setup, explain that Apple Home may show Switch, Switch 2, Switch 5, and so on until it accepts each friendly name. Force-quit the Home app after pairing, or add or remove a gang later; either refresh can replace a leftover generic name without pairing again.
+
 ## 0.1.5
 
 - Use each entity's Home Assistant friendly name as its Apple Home name. Setup no longer asks for a separate label list.

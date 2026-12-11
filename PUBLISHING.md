@@ -1,5 +1,13 @@
 # Maintainer checklist
 
+## Test builds
+
+HACS installs the newest GitHub Release that is not marked pre-release. That release stays the stable version.
+
+A change under test is still a GitHub Release, tagged and marked **pre-release**. A git tag alone does not appear in HACS. The pre-release does not replace the stable Latest release. In HACS, open this repository and turn on **Show beta** to install it. Turn that off to stay on the stable release.
+
+Use a beta version in the manifest for that tag, such as `0.1.6b1`. Promote a tested build by publishing a normal release with the final version.
+
 This is a private release candidate. Before uploading or making it public:
 
 1. Confirm the GitHub repository owner and the right to release the code under the included MIT licence. Suggested name: `homekit-multi-gang`.

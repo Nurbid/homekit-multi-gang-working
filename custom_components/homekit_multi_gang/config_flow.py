@@ -10,6 +10,7 @@ from homeassistant import config_entries
 from homeassistant.components import network
 from homeassistant.const import CONF_NAME, CONF_PORT
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.data_entry_flow import section
 from homeassistant.helpers import selector
 
 from .const import (
@@ -42,6 +43,44 @@ def _selected_entities(hass: HomeAssistant, entities: list[str]) -> list[str]:
     return entities
 
 
+def _text_field(placeholder: str = "") -> selector.TextSelector:
+    """Text input whose placeholder is a hint, not a submitted value.
+
+    Core 2026.12 accepts no placeholder key on the text selector, but the
+    bundled frontend reads ``selector.text.placeholder``.
+    """
+    field = selector.TextSelector()
+    if placeholder:
+        field.config = {**field.config, "placeholder": placeholder}
+    return field
+
+
+def _submitted_setup(user_input: dict[str, Any]) -> dict[str, Any]:
+    """Flatten the optional network section into the setup fields."""
+    configuration = user_input.get("configuration") or {}
+    if not isinstance(configuration, dict):
+        configuration = {}
+    return {
+        CONF_NAME: user_input.get(CONF_NAME, ""),
+        CONF_ENTITIES: user_input.get(CONF_ENTITIES) or [],
+        CONF_PORT: configuration.get(CONF_PORT, user_input.get(CONF_PORT)),
+        CONF_ADDRESS: configuration.get(CONF_ADDRESS, user_input.get(CONF_ADDRESS, "")),
+    }
+
+
+def _chosen_port(raw_port: Any, automatic: int) -> int:
+    """Use the suggested port when the field is left blank."""
+    if raw_port in (None, ""):
+        return automatic
+    try:
+        chosen = int(raw_port)
+    except (TypeError, ValueError):
+        raise ValueError("cannot_bind") from None
+    if not 1024 <= chosen <= 65535:
+        raise ValueError("cannot_bind")
+    return chosen
+
+
 def _can_bind(address: str, port: int) -> bool:
     """Check the address is local and the requested port is free; setup rechecks."""
     try:
@@ -68,16 +107,17 @@ class MultiGangConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         entries = self._async_current_entries()
         used_ports = {entry.data[CONF_PORT] for entry in entries}
         port = next((p for p in range(DEFAULT_PORT, 65536) if p not in used_ports), DEFAULT_PORT)
+        submitted = _submitted_setup(user_input) if user_input else {}
         if user_input is not None:
             try:
-                name = validate_name(user_input[CONF_NAME])
-                entities = _selected_entities(self.hass, user_input[CONF_ENTITIES])
+                name = validate_name(str(submitted[CONF_NAME]))
+                entities = _selected_entities(self.hass, submitted[CONF_ENTITIES])
                 if any(entry.title.casefold() == name.casefold() for entry in entries):
                     raise ValueError("duplicate_name")
-                chosen_port = int(user_input[CONF_PORT])
+                chosen_port = _chosen_port(submitted[CONF_PORT], port)
                 if chosen_port in used_ports:
                     raise ValueError("port_in_use")
-                supplied = user_input.get(CONF_ADDRESS, "").strip()
+                supplied = str(submitted.get(CONF_ADDRESS) or "").strip()
                 try:
                     ip = validate_address(supplied or await network.async_get_source_ip(self.hass))
                 except (ValueError, OSError) as err:
@@ -93,14 +133,29 @@ class MultiGangConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     data={CONF_NAME: name, CONF_PORT: chosen_port, CONF_ADDRESS: supplied, CONF_MEMBERS: members},
                 )
 
-        default = user_input or {}
+        try:
+            detected = validate_address(await network.async_get_source_ip(self.hass))
+        except (ValueError, OSError):
+            detected = ""
+        name_marker: dict[str, Any] = {}
+        if submitted.get(CONF_NAME):
+            name_marker["description"] = {"suggested_value": submitted[CONF_NAME]}
+        port_marker: dict[str, Any] = {"default": port}
+        if submitted.get(CONF_PORT) not in (None, ""):
+            port_marker["description"] = {"suggested_value": submitted[CONF_PORT]}
+        address_marker: dict[str, Any] = {}
+        if submitted.get(CONF_ADDRESS):
+            address_marker["description"] = {"suggested_value": submitted[CONF_ADDRESS]}
         schema = vol.Schema({
-            vol.Required(CONF_NAME, default=default.get(CONF_NAME, "Zones")): str,
-            vol.Required(CONF_ENTITIES, description={"suggested_value": default.get(CONF_ENTITIES, [])}):
+            vol.Required(CONF_NAME, **name_marker): _text_field("Aircon Zones, Power Strip"),
+            vol.Required(CONF_ENTITIES, description={"suggested_value": submitted.get(CONF_ENTITIES, [])}):
                 selector.EntitySelector(selector.EntitySelectorConfig(domain=list(SUPPORTED_DOMAINS), multiple=True)),
-            vol.Required(CONF_PORT, default=default.get(CONF_PORT, port)):
-                vol.All(vol.Coerce(int), vol.Range(min=1024, max=65535)),
-            vol.Optional(CONF_ADDRESS, default=default.get(CONF_ADDRESS, "")): str,
+            vol.Required("configuration"): section(vol.Schema({
+                vol.Optional(CONF_PORT, **port_marker): selector.NumberSelector(selector.NumberSelectorConfig(
+                    min=1024, max=65535, mode=selector.NumberSelectorMode.BOX,
+                )),
+                vol.Optional(CONF_ADDRESS, **address_marker): _text_field(detected),
+            })),
         })
         return self.async_show_form(step_id="user", data_schema=schema, errors=errors)
 

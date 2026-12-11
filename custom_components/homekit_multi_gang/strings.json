@@ -3,18 +3,27 @@
     "step": {
       "user": {
         "title": "Create a multi-gang accessory",
-        "description": "Select 2–8 independently controlled switches, input booleans, or lights. This creates a separate local HomeKit bridge for this group.",
+        "description": "Select 2–8 independently controlled switches, input booleans, or lights. This creates a separate local HomeKit bridge for this group. After pairing, Apple Home may show Switch, Switch 2, Switch 5, and so on until it accepts each Home Assistant name. That number is the order Apple saw the unnamed switches. About 30 seconds after pairing, force-quit the Home app and open the accessory again. Leave the bridge paired. Adding or removing a gang later also refreshes Apple Home, and a leftover generic name can update then.",
         "data": {
-          "name": "Accessory name",
-          "entities": "Switches, input booleans, or lights",
-          "port": "HomeKit TCP port",
-          "address": "Home Assistant LAN IPv4 address (optional)"
+          "name": "Ganged accessory name",
+          "entities": "Switches, input booleans, or lights"
         },
         "data_description": {
           "name": "3–25 characters, including at least one ASCII letter or digit.",
-          "entities": "Select the original individual entities, not a group helper.",
-          "port": "Must be unused on the Home Assistant host. Each group uses its own port.",
-          "address": "Leave blank for automatic detection. On a multi-interface host, use the local IPv4 address reachable by Apple Home."
+          "entities": "Select the original individual entities, not a group helper."
+        },
+        "sections": {
+          "configuration": {
+            "name": "Home Assistant configuration (optional)",
+            "data": {
+              "port": "HomeKit TCP port",
+              "address": "Home Assistant LAN IPv4 address"
+            },
+            "data_description": {
+              "port": "Leave blank to use the suggested port. It must be unused on the Home Assistant host. Each group uses its own port.",
+              "address": "Leave blank for automatic detection. The detected address is shown in the field. On a multi-interface host, type the local IPv4 address reachable by Apple Home."
+            }
+          }
         }
       },
       "labels": {
