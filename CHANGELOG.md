@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.7b3 (pre-release)
+
+- Title the name screen Set Apple Home names.
+
 ## 0.1.7b2 (pre-release)
 
 - Give each entity its own Apple Home name field. The label is the entity ID, and the grey text is the Home Assistant name. A blank field keeps that name. Tiles may share a name.

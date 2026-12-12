@@ -27,7 +27,7 @@
         }
       },
       "labels": {
-        "title": "Apple Home names",
+        "title": "Set Apple Home names",
         "description": "Type a name for each Apple Home tile, or leave the field blank to keep the Home Assistant name shown in grey. Tiles can share a name."
       }
     },
@@ -60,7 +60,7 @@
         "data_description": {"entities": "Select the original individual entities, not a group helper."}
       },
       "labels": {
-        "title": "Apple Home names",
+        "title": "Set Apple Home names",
         "description": "Type a name for each Apple Home tile, or leave the field blank to keep the Home Assistant name shown in grey. Tiles can share a name."
       }
     },
