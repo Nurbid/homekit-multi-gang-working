@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.6b11 (pre-release)
+
+- Suggest the next bridge port that no existing bridge has saved and that this host can open.
+
 ## 0.1.6b10 (pre-release)
 
 - Publish each switch name with the bridge, instead of waiting 30 seconds after the first paired read.

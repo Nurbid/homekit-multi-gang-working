@@ -36,7 +36,7 @@ Adding, removing, or reordering gangs also asks Apple Home to fetch the accessor
 The same note is shown on the setup form.
 
 1. Give the group a name, for example **Aircon Zones**. Select only the individual zone switches. Leave the main air conditioner power switch out unless you specifically want it as its own control. Each switch starts in Apple Home with its Home Assistant friendly name.
-2. Leave the address blank to use the detected LAN IPv4 address, or type a different one if Apple Home cannot reach that interface. Leave the port blank to use the suggested unused port. Each bridge entry needs its own port; the integration starts at 51840.
+2. Leave the address blank to use the detected LAN IPv4 address, or type a different one if Apple Home cannot reach that interface. Leave the port blank to use the suggested port. That suggestion skips ports already saved by another HomeKit bridge and any port this host cannot open. Each bridge entry needs its own port; the integration starts at 51840.
 3. Find the pairing notification in Home Assistant’s **Notifications**. Scan the QR code with the iPhone camera or the Home app, or enter the code. Apple Home shows the bridge under the name you chose. Keep the code private.
 4. Open the new accessory and verify its grouped display and individual names. Apple Home controls tile presentation. If a name is still generic, follow [Apple Home names](#apple-home-names). Do not remove a working pairing to refresh names.
 

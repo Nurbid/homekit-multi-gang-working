@@ -3,7 +3,7 @@
 from ipaddress import IPv4Address
 import re
 
-from .const import MAX_GANGS, MIN_GANGS, SUPPORTED_DOMAINS
+from .const import DEFAULT_PORT, MAX_GANGS, MIN_GANGS, SUPPORTED_DOMAINS
 
 
 def validate_name(name: str) -> str:
@@ -26,6 +26,16 @@ def validate_entities(entities: list[str]) -> list[str]:
         if entity.partition(".")[0] not in SUPPORTED_DOMAINS:
             raise ValueError("invalid_entity")
     return list(entities)
+
+
+def next_available_port(used: set[int], probe, start: int = DEFAULT_PORT, span: int = 100) -> int | None:
+    """First port at or after start that no bridge has saved and that probe accepts."""
+    for port in range(start, min(start + span, 65536)):
+        if port in used:
+            continue
+        if probe(port):
+            return port
+    return None
 
 
 def validate_address(address: str) -> str:

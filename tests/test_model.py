@@ -3,8 +3,8 @@
 import pytest
 
 from mg_under_test.model import (
-    members_from_labels, members_from_names, merge_service_ids, state_to_bool, validate_address,
-    validate_entities, validate_name,
+    members_from_labels, members_from_names, merge_service_ids, next_available_port, state_to_bool,
+    validate_address, validate_entities, validate_name,
 )
 
 
@@ -71,6 +71,15 @@ def test_states(state, result):
 def test_reject_bad_addresses(ip):
     with pytest.raises(ValueError):
         validate_address(ip)
+
+
+def test_suggests_a_port_that_is_not_saved_or_busy():
+    assert next_available_port(set(), lambda port: True) == 51840
+    assert next_available_port({51840}, lambda port: port != 51841) == 51842
+
+
+def test_no_suggestion_when_every_candidate_is_blocked():
+    assert next_available_port(set(), lambda port: False, span=3) is None
 
 
 def test_valid_address():

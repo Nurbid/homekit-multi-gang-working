@@ -17,7 +17,7 @@ from .const import (
     CONF_ADDRESS, CONF_ENTITIES, CONF_MEMBERS, DEFAULT_PORT,
     DOMAIN, SUPPORTED_DOMAINS,
 )
-from .model import members_from_names, validate_address, validate_entities, validate_name
+from .model import members_from_names, next_available_port, validate_address, validate_entities, validate_name
 
 
 def _friendly_name(hass: HomeAssistant, entity_id: str) -> str:
@@ -96,6 +96,31 @@ def _can_bind(address: str, port: int) -> bool:
     return True
 
 
+def _port_number(raw: Any) -> int | None:
+    try:
+        port = int(raw)
+    except (TypeError, ValueError):
+        return None
+    if 1024 <= port <= 65535:
+        return port
+    return None
+
+
+def _saved_ports(hass: HomeAssistant) -> set[int]:
+    """Ports already stored by a multi-gang bridge or the official HomeKit Bridge."""
+    ports: set[int] = set()
+    for domain in (DOMAIN, "homekit"):
+        for entry in hass.config_entries.async_entries(domain):
+            port = _port_number(entry.data.get(CONF_PORT))
+            if port is not None:
+                ports.add(port)
+    return ports
+
+
+def _first_open_port(address: str, used: set[int]) -> int | None:
+    return next_available_port(used, lambda port: _can_bind(address, port))
+
+
 class MultiGangConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     """Select the gangs. Apple Home starts with each entity's friendly name."""
 
@@ -110,9 +135,23 @@ class MultiGangConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     async def async_step_user(self, user_input: dict[str, Any] | None = None):
         errors: dict[str, str] = {}
         entries = self._async_current_entries()
-        used_ports = {entry.data[CONF_PORT] for entry in entries}
-        port = next((p for p in range(DEFAULT_PORT, 65536) if p not in used_ports), DEFAULT_PORT)
+        used_ports = _saved_ports(self.hass)
         submitted = _submitted_setup(user_input) if user_input else {}
+        try:
+            detected = validate_address(await network.async_get_source_ip(self.hass))
+        except (ValueError, OSError):
+            detected = ""
+        probe_address = detected
+        if submitted.get(CONF_ADDRESS):
+            try:
+                probe_address = validate_address(str(submitted[CONF_ADDRESS]))
+            except ValueError:
+                probe_address = detected
+        port = DEFAULT_PORT
+        if probe_address:
+            opened = await self.hass.async_add_executor_job(_first_open_port, probe_address, used_ports)
+            if opened is not None:
+                port = opened
         if user_input is not None:
             try:
                 name = validate_name(str(submitted[CONF_NAME]))
@@ -138,10 +177,6 @@ class MultiGangConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     data={CONF_NAME: name, CONF_PORT: chosen_port, CONF_ADDRESS: supplied, CONF_MEMBERS: members},
                 )
 
-        try:
-            detected = validate_address(await network.async_get_source_ip(self.hass))
-        except (ValueError, OSError):
-            detected = ""
         name_marker: dict[str, Any] = {}
         if submitted.get(CONF_NAME):
             name_marker["description"] = {"suggested_value": submitted[CONF_NAME]}
