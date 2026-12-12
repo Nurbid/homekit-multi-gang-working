@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.6b13 (pre-release)
+
+- Publish switch names 5 seconds after the first paired read.
+
 ## 0.1.6b12 (pre-release)
 
 - Publish switch names 30 seconds after the first paired read again. Sending them in the first response left Apple Home on Switch, Switch 2, and so on.

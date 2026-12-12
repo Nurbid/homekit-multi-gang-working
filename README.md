@@ -29,7 +29,7 @@ In HACS, open **Custom repositories**, add `https://github.com/cenda11/homekit-m
 
 Apple Home shows **Switch**, **Switch 2**, **Switch 5**, and so on until it accepts each configured name. The number is the order in which Apple saw the unnamed switches. It is not the entity’s position in Home Assistant.
 
-The bridge publishes each Home Assistant friendly name about 30 seconds after the first paired read. If the Home app is open during that update, it keeps the placeholder. Force-quit the Home app, open it again, and open the accessory. Leave the bridge paired.
+The bridge publishes each Home Assistant friendly name about 5 seconds after the first paired read. If the Home app is open during that update, it keeps the placeholder. Force-quit the Home app, open it again, and open the accessory. Leave the bridge paired.
 
 Adding, removing, or reordering gangs also asks Apple Home to fetch the accessory again. A new gang can appear immediately, and a name that was still generic can update in that same refresh. The pairing stays. If a tile is still generic after that, rename it in the Home app. That rename stays on the phone.
 
