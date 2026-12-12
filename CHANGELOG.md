@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.6b8 (pre-release)
+
+- On Edit service, explain that the pairing stays and a new switch may briefly show as Switch, Switch 2, Switch 3 until Apple Home accepts its name.
+
 ## 0.1.6b7 (pre-release)
 
 - After setup, explain that Apple Home may show Switch, Switch 2, Switch 3 until it accepts each entity name.

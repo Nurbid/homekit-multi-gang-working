@@ -55,8 +55,8 @@
   "options": {
     "step": {
       "init": {
-        "title": "Edit gangs",
-        "description": "Add or remove switches, input booleans, or lights. The Apple Home pairing stays.",
+        "title": "Edit service",
+        "description": "Add or remove switches, input booleans, or lights and the paired HomeKit bridge will be updated.\n\nThe HomeKit pairing stays, and Apple Home is asked to refresh this bridge. A new switch may briefly show as Switch, Switch 2, Switch 3\u2026 until it accepts the Home Assistant entity name. If a name is still generic, force-quit and relaunch the Home app, then check again.",
         "data": {"entities": "Switches, input booleans, or lights"},
         "data_description": {"entities": "Select the original individual entities, not a group helper."}
       },
