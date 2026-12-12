@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from hmac import compare_digest
 import io
 
 import pyqrcode
@@ -14,6 +15,19 @@ def pairing_qr_svg(uri: str) -> bytes:
     buffer = io.BytesIO()
     pyqrcode.create(uri).svg(buffer, scale=5, module_color="#000", background="#FFF")
     return buffer.getvalue()
+
+
+def pairing_qr_image(query_string: str, secret: str | None, image: bytes | None) -> bytes | None:
+    """Return the SVG only while this bridge is still offering that secret.
+
+    Pairing and unloading both drop the secret and the image, so an old link stops working.
+    """
+    if not query_string or "-" not in query_string:
+        return None
+    _entry_id, requested = query_string.split("-", 1)
+    if not requested or not isinstance(secret, str) or not image or not compare_digest(requested, secret):
+        return None
+    return image
 
 
 def pairing_notification(bridge_name: str, pin: str, entry_id: str, secret: str) -> str:

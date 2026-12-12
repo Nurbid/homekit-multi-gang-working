@@ -5,7 +5,6 @@ from __future__ import annotations
 import asyncio
 from collections import deque
 from contextlib import suppress
-from hmac import compare_digest
 import logging
 from pathlib import Path
 import secrets
@@ -24,7 +23,7 @@ from .const import (
     CONF_ADDRESS, CONF_MEMBERS, CONF_SERVICE_IDS, DOMAIN, MAX_PENDING_COMMANDS, NAME, VERSION,
 )
 from .model import state_to_bool, validate_address
-from .pairing import pairing_notification, pairing_qr_svg
+from .pairing import pairing_notification, pairing_qr_image, pairing_qr_svg
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -40,13 +39,16 @@ class PairingQRView(HomeAssistantView):
         """Return the SVG for a matching entry and secret."""
         if not request.query_string or "-" not in request.query_string:
             raise Unauthorized
-        entry_id, secret = request.query_string.split("-", 1)
+        entry_id, _secret = request.query_string.split("-", 1)
         hass: HomeAssistant = request.app[KEY_HASS]
         entry = hass.config_entries.async_get_entry(entry_id)
         runtime = getattr(entry, "runtime_data", None) if entry and entry.domain == DOMAIN else None
-        expected = getattr(runtime, "pairing_qr_secret", None)
-        image = getattr(runtime, "pairing_qr", None)
-        if not secret or not isinstance(expected, str) or not image or not compare_digest(secret, expected):
+        image = pairing_qr_image(
+            request.query_string,
+            getattr(runtime, "pairing_qr_secret", None),
+            getattr(runtime, "pairing_qr", None),
+        )
+        if image is None:
             raise Unauthorized
         return web.Response(body=image, content_type="image/svg+xml")
 
@@ -217,6 +219,8 @@ class MultiGangRuntime:
                     await self._worker
             self._worker = None
             persistent_notification.async_dismiss(self.hass, self.notification_id)
+            self.pairing_qr = None
+            self.pairing_qr_secret = None
             driver = self.driver
             if driver is None:
                 return
