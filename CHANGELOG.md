@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.6b7 (pre-release)
+
+- After setup, explain that Apple Home may show Switch, Switch 2, Switch 3 until it accepts each entity name.
+
 ## 0.1.6b6 (pre-release)
 
 - Advertise the bridge under the name chosen in Home Assistant. Title the pairing notification HomeKit Multi-Gang Pairing.

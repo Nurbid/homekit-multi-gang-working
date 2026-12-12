@@ -44,6 +44,9 @@
       "invalid_labels": "Enter exactly one non-empty label per entity (maximum 64 UTF-8 bytes each).",
       "duplicate_labels": "Each gang label must be unique."
     },
+    "create_entry": {
+      "default": "After pairing this bridge, HomeKit may briefly show Switch, Switch 2, Switch 3\u2026 until it accepts Home Assistant's entity names.\n\nIf the names haven't updated after 30 seconds, force-quit and relaunch your Home app, then check again."
+    },
     "abort": {
       "duplicate_name": "Another setup flow has already created this accessory name.",
       "port_in_use": "Another setup flow has already used this port. Start again with a different port."
