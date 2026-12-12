@@ -221,6 +221,7 @@ class MultiGangRuntime:
             if driver is None:
                 return
             driver.pairing_changed = None
+            driver.cancel_label_publication()
             try:
                 if self._started:
                     await driver.async_stop()

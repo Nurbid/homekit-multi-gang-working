@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.6b12 (pre-release)
+
+- Publish switch names 30 seconds after the first paired read again. Sending them in the first response left Apple Home on Switch, Switch 2, and so on.
+
 ## 0.1.6b11 (pre-release)
 
 - Suggest the next bridge port that no existing bridge has saved and that this host can open.

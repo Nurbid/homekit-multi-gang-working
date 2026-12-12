@@ -45,7 +45,7 @@
       "duplicate_labels": "Each gang label must be unique."
     },
     "create_entry": {
-      "default": "Each switch is published with its Home Assistant name. If Apple Home briefly shows Switch, Switch 2, Switch 3\u2026, force-quit and relaunch the Home app, then check again."
+      "default": "After pairing this bridge, Apple Home may briefly show Switch, Switch 2, Switch 3\u2026 until it accepts Home Assistant's entity names.\n\nIf the names haven't updated after 30 seconds, force-quit and relaunch your Home app, then check again."
     },
     "abort": {
       "duplicate_name": "Another setup flow has already created this accessory name.",
