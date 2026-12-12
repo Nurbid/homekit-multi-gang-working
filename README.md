@@ -29,14 +29,14 @@ In HACS, open **Custom repositories**, add `https://github.com/cenda11/homekit-m
 
 Apple Home shows **Switch**, **Switch 2**, **Switch 5**, and so on until it accepts each configured name. The number is the order in which Apple saw the unnamed switches. It is not the entity’s position in Home Assistant.
 
-The bridge publishes each Home Assistant friendly name about 30 seconds after the first paired read. If the Home app is open during that update, it keeps the placeholder. Force-quit the Home app, open it again, and open the accessory. Leave the bridge paired.
+The bridge publishes each confirmed name about 30 seconds after the first paired read. A name starts as the Home Assistant name, and can be changed on the next setup screen. If the Home app is open during that update, it keeps the placeholder. Force-quit the Home app, open it again, and open the accessory. Leave the bridge paired.
 
 Adding, removing, or reordering gangs also asks Apple Home to fetch the accessory again. A new gang can appear immediately, and a name that was still generic can update in that same refresh. The pairing stays. If a tile is still generic after that, rename it in the Home app. That rename stays on the phone.
 
 The same note is shown on the setup form.
 
-1. Give the group a name, for example **Aircon Zones**. Select only the individual zone switches. Leave the main air conditioner power switch out unless you specifically want it as its own control. Each switch starts in Apple Home with its Home Assistant friendly name.
-2. Leave the address blank to use the detected LAN IPv4 address, or type a different one if Apple Home cannot reach that interface. Leave the port blank to use the suggested port. That suggestion skips ports already saved by another HomeKit bridge and any port this host cannot open. Each bridge entry needs its own port; the integration starts at 51840.
+1. Give the group a name, for example **Aircon Zones**. Select only the individual zone switches. Leave the main air conditioner power switch out unless you specifically want it as its own control. Leave the address blank to use the detected LAN IPv4 address, or type a different one if Apple Home cannot reach that interface. Leave the port blank to use the suggested port. That suggestion skips ports already saved by another HomeKit bridge and any port this host cannot open. Each bridge entry needs its own port; the integration starts at 51840.
+2. Confirm the suggested names, one per line, in the same order as the entities. Change a line when two entities share a name. Apple Home shows these names.
 3. Find the pairing notification in Home Assistant’s **Notifications**. Scan the QR code with the iPhone camera or the Home app, or enter the code. Apple Home shows the bridge under the name you chose. Keep the code private.
 4. Open the new accessory and verify its grouped display and individual names. Apple Home controls tile presentation. If a name is still generic, follow [Apple Home names](#apple-home-names). Do not remove a working pairing to refresh names.
 
