@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.6b10 (pre-release)
+
+- Publish each switch name with the bridge, instead of waiting 30 seconds after the first paired read.
+
 ## 0.1.6b9 (pre-release)
 
 - Use HomeKit for the bridge and pairing, and Apple Home for the app that shows the switches.

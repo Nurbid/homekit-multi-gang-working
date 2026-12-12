@@ -121,7 +121,7 @@ def test_apple_home_labels_and_legacy_iids(setup_group):
     """The new labels must not move existing switch or Name characteristic IDs."""
     build, _ = setup_group
     driver, group = build()
-    assert group.set_labels_published(True)
+    assert group.labels_published
     accessory = driver.get_accessories()["accessories"][1]
     assert accessory["aid"] == 2
     services = [s for s in accessory["services"] if s["type"] == "49"]
@@ -166,39 +166,28 @@ def _pair(driver):
     return next(iter(driver.state.paired_clients))
 
 
-def test_publish_once_after_paired_read_and_keep_switch_ids(setup_group):
+def test_fresh_bridge_publishes_names_before_pairing(setup_group):
     build, writes = setup_group
     driver, group = build()
-    driver.label_settle_seconds = 0
     _start(driver)
     try:
-        old = _switches(driver)
-        assert _has_labels(old) == [False] * 4
-        assert driver._label_timer is None
-        _pair(driver)
-        assert driver._label_timer is None
-        _ = driver.accessories_hash
-        assert driver._label_timer is None
         before = driver.state.config_version
-        assert _has_labels(_switches(driver)) == [False] * 4
-        timer = driver._label_timer
-        assert timer is not None
-        assert _has_labels(_switches(driver)) == [False] * 4
-        assert driver._label_timer is timer
+        old = _switches(driver)
+        assert group.labels_published
+        assert _has_labels(old) == [True] * 4
+        _pair(driver)
         driver.loop.run_until_complete(asyncio.sleep(0))
         new = _switches(driver)
         assert _has_labels(new) == [True] * 4
         assert _ids(new) == _ids(old)
-        assert driver.state.config_version == before + 1
+        assert driver.state.config_version == before
         assert driver.state.paired
-        driver.async_update_advertisement.assert_called_once()
+        driver.async_update_advertisement.assert_not_called()
         for member, service in zip(MEMBERS, new, strict=True):
             on = next(c for c in service["characteristics"] if c["type"] == "25")["iid"]
             group.sync(member["entity_id"], False, notify=False)
             group.iid_manager.get_obj(on).client_update_value(True)
         assert writes == [(m["entity_id"], True) for m in MEMBERS]
-        driver.loop.run_until_complete(asyncio.sleep(0))
-        assert driver.state.config_version == before + 1
     finally:
         driver.loop.run_until_complete(driver.async_stop())
 
@@ -219,31 +208,25 @@ def test_existing_pairing_keeps_labels_and_schema_on_restart(setup_group):
         assert new.state.mac == old.state.mac
         assert new.state.config_version == old.state.config_version
         assert _switches(new) == expected
-        assert new._label_timer is None
     finally:
         new.loop.run_until_complete(new.async_stop())
 
 
-def test_last_unpair_resets_label_schema_for_next_setup(setup_group):
+def test_unpair_keeps_names_for_the_next_setup(setup_group):
     build, _ = setup_group
     driver, group = build()
-    driver.label_settle_seconds = 0
     _start(driver)
     try:
         identifier = _pair(driver)
-        _switches(driver)
-        driver.loop.run_until_complete(asyncio.sleep(0))
         first = _switches(driver)
         assert _has_labels(first) == [True] * 4
         await_count = driver.async_update_advertisement.call_count
         driver.unpair(identifier)
         assert not driver.state.paired
-        assert _has_labels(_switches(driver)) == [False] * 4
+        assert group.labels_published
+        assert _switches(driver) == first
         assert driver.async_update_advertisement.call_count == await_count
-        assert not group.labels_published
         _pair(driver)
-        _switches(driver)
-        driver.loop.run_until_complete(asyncio.sleep(0))
         assert _switches(driver) == first
     finally:
         driver.loop.run_until_complete(driver.async_stop())
@@ -291,19 +274,6 @@ def test_reordered_outlets_and_added_light_keep_existing_ids(setup_group):
     assert edited_group.service_ids() == {
         member["entity_id"]: _gang_ids(edited_group, member["entity_id"]) for member in edited
     }
-
-
-def test_stop_cancels_pending_label_timer(setup_group):
-    build, _ = setup_group
-    driver, group = build()
-    _start(driver)
-    _pair(driver)
-    _switches(driver)
-    timer = driver._label_timer
-    assert timer is not None
-    driver.loop.run_until_complete(driver.async_stop())
-    assert timer.cancelled()
-    assert not group.labels_published
 
 
 def test_membership_edit_keeps_pairing_and_bumps_config_version(setup_group):
