@@ -14,10 +14,10 @@ from homeassistant.data_entry_flow import section
 from homeassistant.helpers import selector
 
 from .const import (
-    CONF_ADDRESS, CONF_ENTITIES, CONF_LABELS, CONF_MEMBERS, DEFAULT_PORT,
+    CONF_ADDRESS, CONF_ENTITIES, CONF_MEMBERS, DEFAULT_PORT,
     DOMAIN, SUPPORTED_DOMAINS,
 )
-from .model import members_from_labels, next_available_port, validate_address, validate_entities, validate_name
+from .model import members_from_names, next_available_port, validate_address, validate_entities, validate_name
 
 
 def _friendly_name(hass: HomeAssistant, entity_id: str) -> str:
@@ -26,15 +26,35 @@ def _friendly_name(hass: HomeAssistant, entity_id: str) -> str:
     return name or entity_id.partition(".")[2]
 
 
-def _suggested_labels(hass: HomeAssistant, entities: list[str], existing: dict[str, str] | None = None) -> str:
-    """One suggested Apple Home name per line, keeping a name already saved for that entity."""
-    lines = []
+def _name_schema(
+    hass: HomeAssistant,
+    entities: list[str],
+    existing: dict[str, str] | None = None,
+    submitted: dict[str, Any] | None = None,
+) -> vol.Schema:
+    """One optional Apple Home name per entity. The field name is the entity id."""
+    fields: dict[Any, Any] = {}
     for entity in entities:
-        if existing and entity in existing:
-            lines.append(existing[entity])
-        else:
-            lines.append(_friendly_name(hass, entity))
-    return "\n".join(lines)
+        marker: dict[str, Any] = {}
+        friendly = _friendly_name(hass, entity)
+        typed = submitted.get(entity) if submitted else None
+        saved = existing.get(entity) if existing else None
+        current = typed.strip() if isinstance(typed, str) and typed.strip() else None
+        if current is None and isinstance(saved, str) and saved.strip() and saved.strip() != friendly:
+            current = saved.strip()
+        if current:
+            marker["description"] = {"suggested_value": current}
+        fields[vol.Optional(entity, **marker)] = _text_field(friendly)
+    return vol.Schema(fields)
+
+
+def _names_from_form(hass: HomeAssistant, entities: list[str], submitted: dict[str, Any]) -> list[str]:
+    """A blank field keeps that entity's Home Assistant name."""
+    names = []
+    for entity in entities:
+        typed = submitted.get(entity)
+        names.append(typed.strip() if isinstance(typed, str) and typed.strip() else _friendly_name(hass, entity))
+    return names
 
 
 def _selected_entities(hass: HomeAssistant, entities: list[str]) -> list[str]:
@@ -201,11 +221,9 @@ class MultiGangConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     async def async_step_labels(self, user_input: dict[str, Any] | None = None):
         entities = self._draft[CONF_ENTITIES]
         errors: dict[str, str] = {}
-        labels = _suggested_labels(self.hass, entities)
         if user_input is not None:
-            labels = user_input[CONF_LABELS]
             try:
-                members = members_from_labels(entities, labels)
+                members = members_from_names(entities, _names_from_form(self.hass, entities, user_input))
                 entries = self._async_current_entries()
                 if any(entry.data[CONF_PORT] == self._draft[CONF_PORT] for entry in entries):
                     return self.async_abort(reason="port_in_use")
@@ -219,9 +237,7 @@ class MultiGangConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 return self.async_create_entry(title=data[CONF_NAME], data=data)
         return self.async_show_form(
             step_id="labels",
-            data_schema=vol.Schema({vol.Required(CONF_LABELS, default=labels):
-                selector.TextSelector(selector.TextSelectorConfig(multiline=True))}),
-            description_placeholders={"entities": ", ".join(entities)},
+            data_schema=_name_schema(self.hass, entities, submitted=user_input),
             errors=errors,
         )
 
@@ -249,11 +265,9 @@ class MultiGangOptionsFlow(config_entries.OptionsFlow):
         entities = self._entities
         errors: dict[str, str] = {}
         existing = {member["entity_id"]: member["name"] for member in self.config_entry.data[CONF_MEMBERS]}
-        labels = _suggested_labels(self.hass, entities, existing)
         if user_input is not None:
-            labels = user_input[CONF_LABELS]
             try:
-                members = members_from_labels(entities, labels)
+                members = members_from_names(entities, _names_from_form(self.hass, entities, user_input))
             except ValueError as err:
                 errors["base"] = str(err)
             else:
@@ -264,8 +278,6 @@ class MultiGangOptionsFlow(config_entries.OptionsFlow):
                 return self.async_create_entry(title="", data={})
         return self.async_show_form(
             step_id="labels",
-            data_schema=vol.Schema({vol.Required(CONF_LABELS, default=labels):
-                selector.TextSelector(selector.TextSelectorConfig(multiline=True))}),
-            description_placeholders={"entities": ", ".join(entities)},
+            data_schema=_name_schema(self.hass, entities, existing, user_input),
             errors=errors,
         )

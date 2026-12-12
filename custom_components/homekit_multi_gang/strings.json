@@ -27,9 +27,8 @@
         }
       },
       "labels": {
-        "title": "Name each gang",
-        "description": "Each line starts as that entity's Home Assistant name, in this order: {entities}. Change a line when two entities share a name. Apple Home shows these names.",
-        "data": {"labels": "Gang labels"}
+        "title": "Apple Home names",
+        "description": "Type a name for each Apple Home tile, or leave the field blank to keep the Home Assistant name shown in grey. Tiles can share a name."
       }
     },
     "error": {
@@ -61,9 +60,8 @@
         "data_description": {"entities": "Select the original individual entities, not a group helper."}
       },
       "labels": {
-        "title": "Name each gang",
-        "description": "Each line starts as that entity's Home Assistant name, in this order: {entities}. Change a line when two entities share a name. Apple Home shows these names.",
-        "data": {"labels": "Gang labels"}
+        "title": "Apple Home names",
+        "description": "Type a name for each Apple Home tile, or leave the field blank to keep the Home Assistant name shown in grey. Tiles can share a name."
       }
     },
     "error": {

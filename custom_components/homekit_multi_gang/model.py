@@ -55,8 +55,6 @@ def members_from_names(entities: list[str], names: list[str]) -> list[dict[str, 
         for name in cleaned
     ):
         raise ValueError("invalid_labels")
-    if len({name.casefold() for name in cleaned}) != len(cleaned):
-        raise ValueError("duplicate_labels")
     return [dict(entity_id=entity, name=name) for entity, name in zip(entities, cleaned, strict=True)]
 
 

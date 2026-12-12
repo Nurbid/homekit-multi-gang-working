@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.7b2 (pre-release)
+
+- Give each entity its own Apple Home name field. The label is the entity ID, and the grey text is the Home Assistant name. A blank field keeps that name. Tiles may share a name.
+
 ## 0.1.7b1 (pre-release)
 
 - Suggest each entity's Home Assistant name, and still let those names be edited one per line when two entities share a name.

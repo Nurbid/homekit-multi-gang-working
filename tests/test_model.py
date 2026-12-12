@@ -56,7 +56,15 @@ def test_reject_invalid_members(entities):
         validate_entities(entities)
 
 
-@pytest.mark.parametrize("labels", ["Living", "North\nnorth", "Living\n ", "Living\n" + "x" * 65])
+def test_allow_duplicate_apple_home_names():
+    entities = ["switch.office_meross_outlet", "switch.attic_meross_outlet"]
+    assert members_from_names(entities, ["Outlet", "outlet"]) == [
+        {"entity_id": entity, "name": name}
+        for entity, name in zip(entities, ["Outlet", "outlet"], strict=True)
+    ]
+
+
+@pytest.mark.parametrize("labels", ["Living", "Living\n ", "Living\n" + "x" * 65])
 def test_reject_invalid_labels(labels):
     with pytest.raises(ValueError):
         members_from_labels(["switch.one", "switch.two"], labels)
