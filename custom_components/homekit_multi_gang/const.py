@@ -2,7 +2,7 @@
 
 DOMAIN = "homekit_multi_gang"
 NAME = "HomeKit Multi-Gang"
-VERSION = "0.1.6b14"
+VERSION = "0.1.6"
 CONF_ENTITIES = "entities"
 CONF_MEMBERS = "members"
 CONF_SERVICE_IDS = "service_ids"

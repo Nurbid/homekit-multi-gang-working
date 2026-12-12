@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.6
+
+- Show a HomeKit pairing QR code, with the setup code, in a notification titled HomeKit Multi-Gang Pairing.
+- Advertise the bridge under the name chosen in Home Assistant.
+- Suggest the next bridge port that no existing HomeKit bridge has saved and that this host can open. Leave the address and port blank to keep that automatic choice.
+- After pairing, and when editing a service, explain that Apple Home may briefly show Switch, Switch 2, Switch 3 until it accepts each entity name.
+
 ## 0.1.6b14 (pre-release)
 
 - Wait 30 seconds after the first paired read before publishing switch names. Five seconds was still during Apple Home setup, so the names stayed generic.
