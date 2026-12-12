@@ -148,7 +148,7 @@ class MultiGangDriver(AccessoryDriver):
     group: MultiGangAccessory | None = None
     pairing_changed: Callable[[], None] | None = None
 
-    label_settle_seconds = 5
+    label_settle_seconds = 30
     _label_timer: TimerHandle | None = None
 
     async def async_start(self):

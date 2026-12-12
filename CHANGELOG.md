@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.6b14 (pre-release)
+
+- Wait 30 seconds after the first paired read before publishing switch names. Five seconds was still during Apple Home setup, so the names stayed generic.
+
 ## 0.1.6b13 (pre-release)
 
 - Publish switch names 5 seconds after the first paired read.
