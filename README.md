@@ -1,13 +1,13 @@
 # HomeKit Multi-Gang for Home Assistant
 
-Put two to eight Home Assistant switches behind one Apple Home accessory. Open the accessory to control each switch independently. This is useful for ducted air-conditioning zones, relay banks, and other controls that belong together.
+Put two to eight Home Assistant switches behind one HomeKit accessory. Open the accessory in Apple Home to control each switch independently. This is useful for ducted air-conditioning zones, relay banks, and other controls that belong together.
 
 This custom integration creates its own local HomeKit bridge entry with one multi-switch accessory. It does not modify existing HomeKit Bridge or Homebridge entries, and it does not create an all-on/all-off switch.
 
 ## Requirements
 
 - Home Assistant 2026.12.0 or later. The first prerelease was verified on 2026.12.0 using its bundled HAP-python 5.2.0. Later Home Assistant releases, installation types, and iOS versions are not guaranteed compatible until tested.
-- Home Assistant and the Apple Home controller must be able to reach each other over the LAN, with IPv4 and mDNS discovery. HA OS was used for the initial live validation; container networking and routed/VLAN setups are not covered by the first test.
+- Home Assistant and your Apple Home hub must be able to reach each other over the LAN, with IPv4 and mDNS discovery. HA OS was used for the initial live validation; container networking and routed/VLAN setups are not covered by the first test.
 - Between two and eight existing `switch`, `input_boolean`, or `light` entities. A light is published as an on/off switch. Only select entities that everyone with access to this Apple Home should be able to control.
 
 ## Install

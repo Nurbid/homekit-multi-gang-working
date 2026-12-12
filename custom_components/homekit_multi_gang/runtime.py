@@ -149,7 +149,7 @@ class MultiGangRuntime:
             self.pairing_qr = None
             self.pairing_qr_secret = None
             message = (
-                f"To set up {self.entry.title} in the Home App, "
+                f"To set up {self.entry.title} in the Home app, "
                 f"enter the following code:\n### {pin}"
             )
         persistent_notification.async_create(

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.6b9 (pre-release)
+
+- Use HomeKit for the bridge and pairing, and Apple Home for the app that shows the switches.
+
 ## 0.1.6b8 (pre-release)
 
 - On Edit service, explain that the pairing stays and a new switch may briefly show as Switch, Switch 2, Switch 3 until Apple Home accepts its name.

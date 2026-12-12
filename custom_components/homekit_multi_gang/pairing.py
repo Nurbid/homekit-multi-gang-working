@@ -19,7 +19,7 @@ def pairing_qr_svg(uri: str) -> bytes:
 def pairing_notification(bridge_name: str, pin: str, entry_id: str, secret: str) -> str:
     """Notification body with the setup code and a scannable image."""
     return (
-        f"To set up {bridge_name} in the Home App, "
+        f"To set up {bridge_name} in the Home app, "
         "scan the QR code or enter the following code:\n"
         f"### {pin}\n"
         f"![image](/api/{DOMAIN}/pairingqr?{entry_id}-{secret})"
